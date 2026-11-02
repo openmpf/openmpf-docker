@@ -195,7 +195,7 @@ services:
       MPF_PROP_APPLICATION_CREDENTIALS: ${GEMINI_APPLICATION_CREDENTIALS:-}
       MPF_PROP_ENABLE_TIMELINE: ${GEMINI_ENABLE_TIMELINE:-0}
       MPF_PROP_ENABLE_AUDIO: ${GEMINI_ENABLE_AUDIO:-1}
-      MPF_PROP_PROCESS_FPS: ${GEMINI_PROCESS_FPS:-1.0}
+      # PROCESS_FPS comes from each job or the descriptor default (1.0).
       MPF_PROP_OPENAI_REQUEST_TIMEOUT_SECONDS: ${GEMINI_OPENAI_REQUEST_TIMEOUT_SECONDS:-600}
     depends_on:
       workflow-manager:
@@ -221,12 +221,12 @@ services:
       start_period: 30s
     deploy:
       mode: global
-      # resources:
-      #   reservations:
-      #     devices:
-      #       - driver: nvidia
-      #         device_ids: ['0']
-      #         capabilities: [gpu]
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GEMINI_GPU_DEVICE_ID:-0}"]
+              capabilities: [gpu]
 
   fasttext-language-detection:
     <<: *component-base

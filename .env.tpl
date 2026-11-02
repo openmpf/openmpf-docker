@@ -51,3 +51,15 @@ KEYSTORE_PASSWORD=
 # POSTGRES_USER=mpf
 # POSTGRES_PASSWORD=password
 # POSTGRES_DB=mpf
+
+
+# Optional Gemini video summarization LiteLLM overlay.
+# Use docker-compose.gemini-litellm.yml with core + components.
+# Select a tested model-capable image and two currently free GPUs.
+# VLLM_IMAGE=openmpf_gemini_video_summarization_server:latest
+# VLLM_GPU_1=1
+# VLLM_GPU_2=3
+# GEMINI_MODEL_NAME=google/gemma-4-12B-it
+# GEMINI_SERVED_MODEL_NAME=video-summarizer
+# GEMINI_OPENAI_SUPPORTS_AUDIO=true
+# VLLM_LIMIT_MM_PER_PROMPT={"video":1,"audio":1}

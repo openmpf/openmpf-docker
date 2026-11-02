@@ -1,0 +1,42 @@
+# Use with docker-compose.core.yml and docker-compose.components.yml.
+# Requires Docker Compose 2.24.4+ for !override. Set VLLM_IMAGE and two free GPU IDs.
+services:
+  gemini-video-summarization:
+    environment:
+      MPF_PROP_API: OpenAI
+      MPF_PROP_OPENAI_BASE_URL: http://litellm:4000/v1
+      MPF_PROP_MODEL_NAME: !reset null
+      OPENAI_DEFAULT_MODEL_NAME: ${GEMINI_SERVED_MODEL_NAME:-${GEMINI_MODEL_NAME:-google/gemma-4-12B-it}}
+      OPENAI_DEFAULT_SUPPORTS_AUDIO: ${GEMINI_OPENAI_SUPPORTS_AUDIO:-auto}
+      # The gateway's example key is Empty. Custom keys remain environment values,
+      # while APPLICATION_CREDENTIALS names the environment variable to read.
+      GEMINI_LITELLM_KEY: ${LITELLM_MASTER_KEY:-Empty}
+      MPF_PROP_APPLICATION_CREDENTIALS: GEMINI_LITELLM_KEY
+      # Keep OPENAI_MAX_CONCURRENT_REQUESTS out of MPF_PROP_* so job values win.
+    depends_on: !override
+      workflow-manager:
+        condition: service_started
+      litellm:
+        condition: service_healthy
+
+  # The scheduler uses its own replicas; do not also start the direct server.
+  gemini-video-summarization-server:
+    profiles: [gemini-direct]
+
+  vllm-1:
+    extends:
+      file: ${OPENMPF_PROJECTS_PATH}/openmpf-components/python/GeminiVideoSummarization/deployment/litellm/compose.yaml
+      service: vllm-1
+
+  vllm-2:
+    extends:
+      file: ${OPENMPF_PROJECTS_PATH}/openmpf-components/python/GeminiVideoSummarization/deployment/litellm/compose.yaml
+      service: vllm-2
+
+  litellm:
+    extends:
+      file: ${OPENMPF_PROJECTS_PATH}/openmpf-components/python/GeminiVideoSummarization/deployment/litellm/compose.yaml
+      service: litellm
+    image: ${REGISTRY}openmpf_gemini_video_summarization_litellm:${TAG}
+    build:
+      context: ${OPENMPF_PROJECTS_PATH}/openmpf-components/python/GeminiVideoSummarization/deployment/litellm
