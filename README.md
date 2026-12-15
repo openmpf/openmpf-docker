@@ -602,6 +602,26 @@ Check that the correct storage driver is now in use:
 
 This should now print out `Storage Driver: overlay2`. Repeat these steps on each of your Docker nodes.
 
+## Gemini Video Summarization with LiteLLM
+
+Add `-f docker-compose.gemini-litellm.yml` after the core and components Compose
+files to run two single-GPU vLLM replicas and a separate CPU `litellm` gateway.
+Set `VLLM_IMAGE`, two free GPU IDs (`VLLM_GPU_1` and `VLLM_GPU_2`), and
+`GEMINI_MODEL_NAME` before starting `gemini-video-summarization`. An optional
+`GEMINI_SERVED_MODEL_NAME` gives the pool a stable API alias. The gateway starts
+after both replicas are healthy, and the component waits for gateway readiness.
+This overlay requires Docker Compose 2.24.4 or later.
+
+The component sends independent segments of up to 30 seconds, then sends their
+summaries in chronological order for final synthesis. Set the per-video request
+limit using the job property `OPENAI_MAX_CONCURRENT_REQUESTS` (default 3).
+Model selection falls back to the deployment configuration when the job leaves
+`MODEL_NAME` empty. See the component's
+[deployment guide](../openmpf-components/python/GeminiVideoSummarization/deployment/litellm/README.md)
+for launch commands, model switching, audio capability overrides, and readiness
+checks. The existing direct-server deployment remains available without this
+overlay.
+
 ## Project Website
 
 For more information about OpenMPF, including documentation, guides, and other material, visit
